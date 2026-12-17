@@ -210,6 +210,8 @@ if support_url:
         raise SystemExit("DM_SUPPORT_URL must be a complete HTTP or HTTPS URL.")
 with open(plist_path, "rb") as source:
     info = plistlib.load(source)
+logo_enabled = os.environ.get("DM_LAUNCHER_LOGO_ENABLED", "false").strip().lower() in {"true", "yes", "1"}
+info["DMLauncherLogoEnabled"] = logo_enabled
 info["DMSupportURL"] = support_url
 with open(plist_path, "wb") as destination:
     plistlib.dump(info, destination, sort_keys=False)
