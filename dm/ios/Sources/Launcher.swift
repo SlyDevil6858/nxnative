@@ -242,7 +242,7 @@ private struct LauncherView: View {
     var body: some View {
         GeometryReader { geometry in
             HStack(alignment: .top, spacing: 0) {
-                VStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .center, spacing: launcherLogoReplacementEnabled() ? 8 : 16) {
                     if let icon = appIcon() {
                         Image(uiImage: icon).resizable().frame(width: 96, height: 96)
                             .clipShape(RoundedRectangle(cornerRadius: 22))
@@ -260,7 +260,7 @@ private struct LauncherView: View {
                     }
                     Text("Version \((info("CFBundleShortVersionString") as? String) ?? "") · Build \((info("CFBundleVersion") as? String) ?? "1")")
                         .font(.callout).foregroundStyle(.secondary)
-                        .offset(y: -8)
+                        .offset(y: launcherLogoReplacementEnabled() ? -8 : 0)
                     playButton
                 }
                 .padding(16)
@@ -400,6 +400,15 @@ private struct LauncherView: View {
             Text("Play").font(.title3.weight(.semibold)).frame(maxWidth: 220)
         }.controlSize(.large).tint(accentColor)
         if #available(iOS 26.0, *) { button.buttonStyle(.glassProminent) } else { button.buttonStyle(.borderedProminent) }
+    }
+
+    private func launcherLogoReplacementEnabled() -> Bool {
+        guard let value = info("DMLauncherLogoEnabled") else { return false }
+        if let number = value as? NSNumber { return number.boolValue }
+        if let string = value as? String {
+            return ["true", "yes", "1"].contains(string.lowercased())
+        }
+        return false
     }
 
     private func launcherLogo() -> UIImage? {
